@@ -1,0 +1,73 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"0.645108",
+   "Default View_TopLeft":"-113,98",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
+#  -string -flagsOSRD
+preplace port DDR -pg 1 -lvl 5 -x 1680 -y 720 -defaultsOSRD
+preplace port FIXED_IO -pg 1 -lvl 5 -x 1680 -y 750 -defaultsOSRD
+preplace port SW -pg 1 -lvl 5 -x 1680 -y 190 -defaultsOSRD
+preplace port BTN -pg 1 -lvl 5 -x 1680 -y 220 -defaultsOSRD
+preplace port LED -pg 1 -lvl 5 -x 1680 -y 340 -defaultsOSRD
+preplace port IIC_0 -pg 1 -lvl 5 -x 1680 -y 1060 -defaultsOSRD
+preplace port port-id_BCLK -pg 1 -lvl 5 -x 1680 -y 370 -defaultsOSRD
+preplace port port-id_RECCLK -pg 1 -lvl 5 -x 1680 -y 430 -defaultsOSRD
+preplace port port-id_SDATA_O -pg 1 -lvl 5 -x 1680 -y 460 -defaultsOSRD
+preplace port port-id_PBCLK -pg 1 -lvl 5 -x 1680 -y 400 -defaultsOSRD
+preplace port port-id_SDATA_I -pg 1 -lvl 0 -x -10 -y 630 -defaultsOSRD
+preplace portBus MCLK -pg 1 -lvl 5 -x 1680 -y 490 -defaultsOSRD
+preplace portBus MUTEN -pg 1 -lvl 5 -x 1680 -y 1120 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 1 -x 250 -y 750 -defaultsOSRD
+preplace inst axi_gpio_0 -pg 1 -lvl 4 -x 1480 -y 200 -defaultsOSRD
+preplace inst axi_gpio_1 -pg 1 -lvl 4 -x 1480 -y 340 -defaultsOSRD
+preplace inst AXI_I2S_0 -pg 1 -lvl 4 -x 1480 -y 550 -defaultsOSRD
+preplace inst axi_dma_0 -pg 1 -lvl 2 -x 690 -y 580 -defaultsOSRD
+preplace inst axi_smc -pg 1 -lvl 3 -x 1130 -y 360 -defaultsOSRD
+preplace inst rst_ps7_0_100M -pg 1 -lvl 1 -x 250 -y 530 -defaultsOSRD
+preplace inst system_ila_0 -pg 1 -lvl 3 -x 1130 -y 800 -defaultsOSRD
+preplace inst axi_smc1 -pg 1 -lvl 3 -x 1130 -y 570 -defaultsOSRD
+preplace inst system_ila_1 -pg 1 -lvl 3 -x 1130 -y 960 -defaultsOSRD
+preplace inst ilconstant_0 -pg 1 -lvl 4 -x 1480 -y 1120 -defaultsOSRD
+preplace inst axi_dma_1 -pg 1 -lvl 2 -x 690 -y 140 -defaultsOSRD
+preplace inst axi_cnn_test_0 -pg 1 -lvl 2 -x 690 -y 350 -defaultsOSRD
+preplace netloc AXI_I2S_0_bclk_out 1 2 3 980 90 N 90 1660
+preplace netloc AXI_I2S_0_lrclk_out 1 2 3 990 100 N 100 1650
+preplace netloc AXI_I2S_0_sdata_tx 1 2 3 1000 110 N 110 1640J
+preplace netloc SDATA_I_1 1 0 4 10 10 NJ 10 NJ 10 1310J
+preplace netloc ilconstant_0_dout 1 4 1 N 1120
+preplace netloc processing_system7_0_FCLK_CLK0 1 0 4 20 420 490 740 920 220 1340
+preplace netloc processing_system7_0_FCLK_CLK1 1 1 4 510 450 890 240 1330 120 1630
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 0 2 40 430 460
+preplace netloc rst_ps7_0_100M_peripheral_aresetn 1 1 3 480 720 940 230 1350
+preplace netloc AXI_I2S_0_M00_AXIS 1 1 4 530 460 930J 80 NJ 80 1610
+preplace netloc axi_cnn_test_0_M_AXIS 1 1 2 510 440 850
+preplace netloc axi_dma_0_M_AXIS_MM2S 1 2 2 950 460 N
+preplace netloc axi_dma_0_M_AXI_MM2S 1 2 1 N 520
+preplace netloc axi_dma_0_M_AXI_S2MM 1 2 1 N 540
+preplace netloc axi_dma_1_M_AXIS_MM2S 1 1 2 530 430 860
+preplace netloc axi_dma_1_M_AXI_MM2S 1 2 1 870 80n
+preplace netloc axi_dma_1_M_AXI_S2MM 1 2 1 910 100n
+preplace netloc axi_gpio_0_GPIO 1 4 1 NJ 190
+preplace netloc axi_gpio_0_GPIO2 1 4 1 1620J 210n
+preplace netloc axi_gpio_1_GPIO 1 4 1 NJ 340
+preplace netloc axi_smc1_M00_AXI 1 0 4 30 20 N 20 NJ 20 1280
+preplace netloc axi_smc_M00_AXI 1 3 1 1290 180n
+preplace netloc axi_smc_M01_AXI 1 3 1 1300 320n
+preplace netloc axi_smc_M02_AXI 1 1 3 520 270 900J 260 1260
+preplace netloc axi_smc_M03_AXI 1 3 1 1320 380n
+preplace netloc axi_smc_M04_AXI 1 1 3 530 260 880J 250 1270
+preplace netloc processing_system7_0_DDR 1 1 4 500 700 N 700 1350 720 NJ
+preplace netloc processing_system7_0_FIXED_IO 1 1 4 N 710 N 710 1300 750 NJ
+preplace netloc processing_system7_0_IIC_0 1 1 4 N 730 970 720 1260 1060 NJ
+preplace netloc processing_system7_0_M_AXI_GP0 1 1 2 N 750 960
+levelinfo -pg 1 -10 250 690 1130 1480 1680
+pagesize -pg 1 -db -bbox -sgen -120 0 1810 1180
+"
+}
+{
+   "da_axi4_cnt":"11",
+   "da_board_cnt":"3",
+   "da_clkrst_cnt":"11",
+   "da_ps7_cnt":"1"
+}

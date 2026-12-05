@@ -1,0 +1,92 @@
+# ==========================================
+# Vivado - Generated files
+# ==========================================
+
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.tmp/
+*.Xil/
+
+*.jou
+*.log
+*.str
+*.wdb
+*.dcp
+*.bit
+*.ltx
+*.rpt
+
+# Hardware exports
+*.xsa
+
+# ==========================================
+# Vitis - Generated files
+# ==========================================
+
+.rigel_lopper/
+_ide/
+.metadata/
+build/
+Debug/
+Release/
+export/
+extracted/
+sdt/
+
+*.elf
+*.o
+*.a
+*.map
+
+vitis_journal.py
+dfx_runtime.txt
+
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.venv/
+
+# ==========================================
+# Temporary files
+# ==========================================
+
+*.bak
+*.tmp
+*~
+Thumbs.db
+.DS_Store
+# ==========================================
+# Vitis generated platform files
+# ==========================================
+
+/Software2_PS/platform_16Khz/hw/
+/Software2_PS/platform_16Khz/ps7_cortexa9_0/
+/Software2_PS/platform_16Khz/zynq_fsbl/
+
+# ==========================================
+# Previous development projects
+# ==========================================
+
+/SoC_Project_2026/CNN_IP_TEST/
+/CNN_audio_NexysA7/
+
+# ==========================================
+# Other generated files
+# ==========================================
+
+.cache/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+git_preview.txt
+
+# Keep the final working hardware export
+!/SoC_Project_2026/cnn_wrapper_16_real.xsa
