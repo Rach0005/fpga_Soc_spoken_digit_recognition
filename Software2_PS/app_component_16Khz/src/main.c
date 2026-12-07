@@ -13,6 +13,8 @@
 #include "xil_io.h"
 #include "xil_types.h"
 #include "xparameters.h"
+#include "audio_prompts.h"
+#include "audio_prompts.c"
 
 #include "cnn_test_vectors.h"
 #define GLOBAL_TIMER_BASE 0xF8F00200U
@@ -70,29 +72,29 @@ XAxiDma AxiDma_CNN;
 
 /* Initialisation */
 void Init_System ( void )
-{
-XGpio_Initialize (&GpioIn, INPUT_BASEADDR);
-XGpio_Initialize (&GpioOut, OUTPUT_BASEADDR);
+    {
+    XGpio_Initialize (&GpioIn, INPUT_BASEADDR);
+    XGpio_Initialize (&GpioOut, OUTPUT_BASEADDR);
 
-XGpio_SetDataDirection (&GpioIn, CH_SW, 0xF );
-XGpio_SetDataDirection (&GpioOut, CH_LED, 0x0 );
+    XGpio_SetDataDirection (&GpioIn, CH_SW, 0xF );
+    XGpio_SetDataDirection (&GpioOut, CH_LED, 0x0 );
 
-Init_IIC (&IicPs, IIC_ADDR);
-init_codecReg (&IicPs);
+    Init_IIC (&IicPs, IIC_ADDR);
+    init_codecReg (&IicPs);
 
-Init_AXI_DMA (&AxiDma, DMA_BASEADDR);
-Init_AXI_DMA (&AxiDma_CNN, DMA_CNN_BASEADDR);
+    Init_AXI_DMA (&AxiDma, DMA_BASEADDR);
+    Init_AXI_DMA (&AxiDma_CNN, DMA_CNN_BASEADDR);
 
-memset (RxBuffer, 0 , BUFFER_SIZE);
-memset (TxBuffer, 0 , BUFFER_SIZE);
-}
+    memset (RxBuffer, 0 , BUFFER_SIZE);
+    memset (TxBuffer, 0 , BUFFER_SIZE);
+    }
 
 void dma_fail ( char * message , u32 blocks )
-{
-xil_printf ( "Erreur DMA : %s , bloc %d \r\n " ,
-message, blocks);
-while ( 1 );
-}
+    {
+    xil_printf ( "Erreur DMA : %s , bloc %d \r\n " ,
+    message, blocks);
+    while ( 1 );
+    }
 #define WINDOW_SIZE  16000 // frequenc de'echaltillonage des donnes sur lesquelles est enraine le CNN
 #define HOP_SIZE     1600  // 100 ms inference chaque les 100 ms
 // Buffer audio manipulé par le CPU
@@ -544,8 +546,15 @@ void Process_RxBuffer(void)
         }
     }
 }
+typedef enum
+{
+    CODE_INCOMPLETE,
+    CODE_DENIED,
+    CODE_GRANTED
 
-void Analyze_Predictions(void)
+} AccessResult;
+
+AccessResult Analyze_Predictions(void)
 {
     u8 filtered[MAX_PREDICTIONS];
     u8 code[4];
@@ -568,15 +577,12 @@ void Analyze_Predictions(void)
     // ==================================================
     // 1. Filtre majoritaire sur 5 predictions
     // ==================================================
-
     for (u32 n = 0; n < prediction_count; n++)
     {
         u32 votes[CNN_OUTPUT_SIZE] = {0};
-
         for (int j = -2; j <= 2; j++)
         {
             int index = (int)n + j;
-
             if (index >= 0 &&
                 index < (int)prediction_count)
             {
@@ -649,7 +655,7 @@ void Analyze_Predictions(void)
 
         XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
 
-        return;
+        return CODE_INCOMPLETE;
     }
 
     // ==================================================
@@ -714,13 +720,15 @@ void Analyze_Predictions(void)
     {
         xil_printf("ACCESS GRANTED\r\n");
 
-        XGpio_DiscreteWrite(&GpioOut, CH_LED, 1);
+        XGpio_DiscreteWrite(&GpioOut, CH_LED, 15);
+        return CODE_GRANTED;
     }
     else
     {
         xil_printf("ACCESS DENIED\r\n");
 
         XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
+        return CODE_DENIED;
     }
 }
 ///  TSEETE LA FFT 
@@ -927,7 +935,7 @@ void Audio_Loopback ( void )
 
     Process_RxBuffer(); 
     /* Copier les données ADC vers DAC */
-    if ( XGpio_DiscreteRead (&GpioIn, CH_SW) & 1 ){
+    if ( XGpio_DiscreteRead (&GpioIn, CH_SW) & 2U ){
     memset (TxBuffer, 0 , BUFFER_SIZE);
     }
     else{
@@ -935,50 +943,229 @@ void Audio_Loopback ( void )
     }
 }
 
-/* Programme principal */
-int main ( void )
+
+// function NeuroLock loop
+
+/* Transfert audio */
+#define AUDIO_FRAMES_PER_BUFFER (BUFFER_SIZE / 8U)
+
+void Fill_TxBuffer(const int16_t *samples,
+                   u32 length,
+                   u32 *position)
 {
-u32 sw;
-u32 previous_sw = 0;
-xil_printf ( "=== AUDIO LOOPBACK === \r\n " );
-Init_System ();
-Init_HannWindow();
-Init_FFT();
-//Test_FFT();
-//Test_PowerSpectrum();
-//Test_LogMel();
-Init_GlobalTimer();
-// tetser uniqument l'acces dma avec IP de test 
-//Test_CNN_DMA2();
-XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
-xil_printf("Activate SW0 to start recording.\r\n");
+    s32 sample24;
 
-while ( 1 )
-{
-    sw = XGpio_DiscreteRead(&GpioIn, CH_SW) & 1U;
-    // Detection du front montant
-    if (sw && !previous_sw && !recording)
+    for (u32 i = 0; i < AUDIO_FRAMES_PER_BUFFER; i++)
     {
-        Start_Recording();
-    }
-    previous_sw = sw;
-    u8 was_recording = recording;
+        if (*position < length)
+        {
+            sample24 = (s32)samples[*position] * 64;
 
-    Audio_Loopback ();
-    if (was_recording && !recording)
-    {
-        xil_printf("Recording completed!\r\n");
+            (*position)++;
+        }
+        else
+        {
+            sample24 = 0;
+        }
+        // Canal gauche
+        memcpy(&TxBuffer[i * 8],
+               &sample24,
+               sizeof(s32));
 
-        xil_printf("Number of predictions: %d\r\n",
-                prediction_count);
-
-        Export_Predictions();
-
-        Analyze_Predictions();
-
-        xil_printf("Ready for next recording.\r\n");
+        // Canal droit
+        memcpy(&TxBuffer[i * 8 + 4],
+               &sample24,
+               sizeof(s32));
     }
 }
 
-return 0 ;
+
+void Audio_Transfer ( void )
+    {
+    /* Préparer la réception */
+    Xil_DCacheInvalidateRange ((UINTPTR)RxBuffer, BUFFER_SIZE);
+
+    if ( XAxiDma_SimpleTransfer (&AxiDma, (UINTPTR)RxBuffer,
+    BUFFER_SIZE, XAXIDMA_DEVICE_TO_DMA)
+    != XST_SUCCESS)
+    dma_fail ( "S2MM" , 0 );
+
+    /* Envoyer les données précédentes */
+    Xil_DCacheFlushRange ((UINTPTR)TxBuffer, BUFFER_SIZE);
+
+    if ( XAxiDma_SimpleTransfer (&AxiDma, (UINTPTR)TxBuffer,
+    BUFFER_SIZE, XAXIDMA_DMA_TO_DEVICE)
+    != XST_SUCCESS)
+    dma_fail ( "MM2S" , 0 );
+
+    /* Attendre la fin des transferts */
+    while ( XAxiDma_Busy (&AxiDma, XAXIDMA_DEVICE_TO_DMA));
+    while ( XAxiDma_Busy (&AxiDma, XAXIDMA_DMA_TO_DEVICE));
+
+    /* Récupérer les données reçues */
+
+}
+
+void Play_Prompt(const int16_t *samples,
+                 u32 length)
+{
+    u32 position = 0;
+
+    xil_printf("Playing audio prompt...\r\n");
+
+    while (position < length)
+    {
+        Fill_TxBuffer(
+            samples,
+            length,
+            &position
+        );
+
+        Audio_Transfer();
+    }
+
+    // Terminer avec du silence
+
+    memset(TxBuffer, 0, BUFFER_SIZE);
+
+    for (u32 i = 0; i < 4; i++)
+    {
+        Audio_Transfer();
+    }
+
+    xil_printf("Audio prompt completed.\r\n");
+}
+
+/* Programme principal */
+int main ( void )
+{
+    AccessResult result;
+
+    xil_printf("\r\n=== NEUROLOCK ===\r\n");
+    u32 sw;
+    u32 previous_sw = 0;
+    Init_System ();
+    Init_HannWindow();
+    Init_FFT();
+    //Test_FFT();
+    //Test_PowerSpectrum();
+    //Test_LogMel();
+    Init_GlobalTimer();
+    // tetser uniqument l'acces dma avec IP de test 
+    //Test_CNN_DMA2();
+    XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
+    memset(TxBuffer, 0, BUFFER_SIZE);
+    // 2. BIENVENUE DU PASSAGER
+    Play_Prompt(audio_boot, AUDIO_BOOT_LEN);
+    Play_Prompt(
+        audio_instructions,
+        AUDIO_INSTRUCTIONS_LEN
+    );
+    while ( 1 )
+    {
+        // Attendre SW0 = 0
+
+        while (XGpio_DiscreteRead(
+            &GpioIn, CH_SW) & 1U)
+        {
+            Audio_Transfer();
+        }
+
+        xil_printf("Waiting for SW0...\r\n");
+
+        // Attendre SW0 = 1
+
+        while (!(XGpio_DiscreteRead(
+            &GpioIn, CH_SW) & 1U))
+        {
+            Audio_Transfer();
+        }
+
+        XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
+
+        // ====================================
+        // 4. INVITER LE PASSAGER A PARLER
+        // ====================================
+
+        Play_Prompt(
+            audio_listening,
+            AUDIO_LISTENING_LEN
+        );
+
+        // ====================================
+        // 5. ACQUISITION ET INFERENCE
+        // ====================================
+
+        Start_Recording();
+
+        memset(TxBuffer, 0, BUFFER_SIZE);
+
+        while (recording)
+        {
+            Audio_Transfer();
+
+            Process_RxBuffer();
+        }
+
+        xil_printf("Recording completed!\r\n");
+
+        // ====================================
+        // 6. VERIFICATION DU CODE
+        // ====================================
+
+        result = Analyze_Predictions();
+
+        // ====================================
+        // 7. REPONSE VOCALE
+        // ====================================
+
+        switch (result)
+        {
+            case CODE_GRANTED:
+
+                Play_Prompt(
+                    audio_granted,
+                    AUDIO_GRANTED_LEN
+                );
+
+                break;
+
+            case CODE_DENIED:
+
+                Play_Prompt(
+                    audio_denied,
+                    AUDIO_DENIED_LEN
+                );
+
+                break;
+
+            case CODE_INCOMPLETE:
+
+                Play_Prompt(
+                    audio_incomplete,
+                    AUDIO_INCOMPLETE_LEN
+                );
+
+                break;
+        }
+
+        // ====================================
+        // 8. FIN DU SCENARIO SI CODE CORRECT
+        // ====================================
+
+        if (result == CODE_GRANTED)
+        {
+            xil_printf("Capsule unlocked.\r\n");
+
+            memset(TxBuffer, 0, BUFFER_SIZE);
+
+        }
+        else{
+                    Play_Prompt(audio_retry,AUDIO_RETRY_LEN);
+        }
+
+
+    }
+
+    return 0;
 }
