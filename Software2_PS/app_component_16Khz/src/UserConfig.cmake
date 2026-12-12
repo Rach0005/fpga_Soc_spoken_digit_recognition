@@ -28,8 +28,19 @@ set(USER_UNDEFINED_SYMBOLS
 set(USER_INCLUDE_DIRECTORIES
 )
 set(USER_COMPILE_SOURCES
-"../audio_functions.c"
-"main.c"
+    "../audio_functions.c"
+    "main.c"
+
+    "PmodOLED.c"
+    "OledDriver.c"
+    "OledChar.c"
+    "OledGrph.c"
+ 
+ 
+    "xspi.c"
+    "xspi_options.c"
+    "xspi_selftest.c"
+    "xspi_stats.c"
 )
 
 # -----------------------------------------

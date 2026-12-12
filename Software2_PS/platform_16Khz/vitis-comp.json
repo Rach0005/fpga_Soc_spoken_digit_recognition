@@ -3,8 +3,8 @@
   "type": "PLATFORM",
   "configuration": {
     "description": "",
-    "xsa": "C:\\Users\\Pc\\Downloads\\SoC_Project_2026\\cnn_wrapper_16_real.xsa",
-    "xsaPathInPlatform": "platform_16Khz\\hw\\cnn_wrapper_16_real.xsa",
+    "xsa": "D:\\Books_FPGA\\Soc\\SoC_Project_2026\\wrapper_spacex_oled.xsa",
+    "xsaPathInPlatform": "platform_16Khz\\hw\\wrapper_spacex_oled.xsa",
     "emulationXsa": "",
     "emulationXsaPathInPlatform": "",
     "isCustomFSBL": false,

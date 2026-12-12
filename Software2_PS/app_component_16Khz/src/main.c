@@ -47,6 +47,7 @@ u64 Get_Time(void)
 #define CNN_OUTPUT_SIZE 12
 #define CNN_OUTPUT_BYTES (CNN_OUTPUT_SIZE * sizeof(u16))
 #define BUFFER_SIZE 1024
+#define CH_BTW 2
 #define CH_SW 1
 #define CH_LED 1
 
@@ -228,13 +229,11 @@ void Compute_FFT(void)
 {
     // Réorganisation des entrées
     Bit_Reversal();
-
     // Parcours des 9 étages
     for (u32 len = 2; len <= FFT_LEN; len *= 2)
     {
         u32 half = len / 2;
         u32 step = FFT_LEN / len;
-
         // Parcours des groupes
         for (u32 i = 0; i < FFT_LEN; i += len)
         {
@@ -547,12 +546,72 @@ void Process_RxBuffer(void)
     }
 }
 typedef enum
-{
+{   CODE_IDLE,
     CODE_INCOMPLETE,
     CODE_DENIED,
     CODE_GRANTED
 
 } AccessResult;
+
+#include "PmodOLED.h"
+#define OLED_BASEADDR XPAR_PMODOLED_0_BASEADDR
+#define OLED_GPIO_BASEADDR 0x40000000U
+#define OLED_SPI_BASEADDR  0x40010000U
+PmodOLED Oled;
+void Init_OLED(void)
+{
+    OLED_Begin(
+        &Oled,
+        OLED_GPIO_BASEADDR,
+        OLED_SPI_BASEADDR,
+        0,
+        0
+    );
+
+    OLED_SetCharUpdate(&Oled, 0);
+
+    OLED_ClearBuffer(&Oled);
+
+    OLED_Update(&Oled);
+}
+void OLED_ShowStatus(char *status)
+{
+    OLED_ClearBuffer(&Oled);
+
+    OLED_SetCursor(&Oled, 3, 0);
+
+    OLED_PutString(&Oled, "NEUROLOCK");
+
+    OLED_SetCursor(&Oled, 0, 2);
+
+    OLED_PutString(&Oled, status);
+
+    OLED_Update(&Oled);
+}
+
+void OLED_ShowCode(u8 code[4])
+{
+    char text[5];
+    for (u32 i = 0; i < 4; i++)
+    {
+        text[i] = code[i] + '0';
+    }
+    text[4] = '\0';
+    xil_printf("[OLED] ClearBuffer\r\n");
+    OLED_ClearBuffer(&Oled);
+    xil_printf("[OLED] SetCursor 1\r\n");
+    OLED_SetCursor(&Oled, 1, 0);
+    xil_printf("[OLED] PutString 1\r\n");
+    OLED_PutString(&Oled, "DETECTED CODE");
+    xil_printf("[OLED] SetCursor 2\r\n");
+    OLED_SetCursor(&Oled, 6, 2);
+    xil_printf("[OLED] PutString 2\r\n");
+    OLED_PutString(&Oled, text);
+    xil_printf("[OLED] Update START\r\n");
+    OLED_Update(&Oled);
+    xil_printf("[OLED] Update DONE\r\n");
+}
+
 
 AccessResult Analyze_Predictions(void)
 {
@@ -560,7 +619,7 @@ AccessResult Analyze_Predictions(void)
     u8 code[4];
 
     const u8 secret_code[4] = {9, 6, 7, 1};
-
+    
     // Structure representant un groupe de predictions
     typedef struct
     {
@@ -580,7 +639,7 @@ AccessResult Analyze_Predictions(void)
     for (u32 n = 0; n < prediction_count; n++)
     {
         u32 votes[CNN_OUTPUT_SIZE] = {0};
-        for (int j = -2; j <= 2; j++)
+        for (int j = -1; j <= 1; j++)
         {
             int index = (int)n + j;
             if (index >= 0 &&
@@ -711,6 +770,7 @@ AccessResult Analyze_Predictions(void)
     }
 
     xil_printf("\r\n");
+    OLED_ShowCode(code);
 
     // ==================================================
     // 7. Verification du code secret
@@ -1040,7 +1100,7 @@ void Play_Prompt(const int16_t *samples,
 int main ( void )
 {
     AccessResult result;
-
+    
     xil_printf("\r\n=== NEUROLOCK ===\r\n");
     u32 sw;
     u32 previous_sw = 0;
@@ -1050,120 +1110,131 @@ int main ( void )
     //Test_FFT();
     //Test_PowerSpectrum();
     //Test_LogMel();
+    Init_OLED();
+    OLED_ShowStatus("SYSTEM READY");
     Init_GlobalTimer();
     // tetser uniqument l'acces dma avec IP de test 
     //Test_CNN_DMA2();
-    XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
-    memset(TxBuffer, 0, BUFFER_SIZE);
-    // 2. BIENVENUE DU PASSAGER
-    Play_Prompt(audio_boot, AUDIO_BOOT_LEN);
-    Play_Prompt(
-        audio_instructions,
-        AUDIO_INSTRUCTIONS_LEN
-    );
-    while ( 1 )
-    {
-        // Attendre SW0 = 0
-
-        while (XGpio_DiscreteRead(
-            &GpioIn, CH_SW) & 1U)
-        {
-            Audio_Transfer();
-        }
-
-        xil_printf("Waiting for SW0...\r\n");
-
-        // Attendre SW0 = 1
-
-        while (!(XGpio_DiscreteRead(
-            &GpioIn, CH_SW) & 1U))
-        {
-            Audio_Transfer();
-        }
-
+    while(1){
+        result = CODE_IDLE;
+        if(XGpio_DiscreteRead (&GpioIn, CH_BTW) & 1U ){  
+                     
         XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
-
-        // ====================================
-        // 4. INVITER LE PASSAGER A PARLER
-        // ====================================
-
-        Play_Prompt(
-            audio_listening,
-            AUDIO_LISTENING_LEN
-        );
-
-        // ====================================
-        // 5. ACQUISITION ET INFERENCE
-        // ====================================
-
-        Start_Recording();
-
         memset(TxBuffer, 0, BUFFER_SIZE);
-
-        while (recording)
+        // 2. BIENVENUE DU PASSAGER
+        Play_Prompt(audio_boot, AUDIO_BOOT_LEN);
+        Play_Prompt(
+            audio_instructions,
+            AUDIO_INSTRUCTIONS_LEN
+        );
+        while ( result != CODE_GRANTED )
         {
-            Audio_Transfer();
+            // Attendre SW0 = 0
 
-            Process_RxBuffer();
-        }
+            while (XGpio_DiscreteRead(
+                &GpioIn, CH_SW) & 1U)
+            {
+                Audio_Transfer();
+            }
 
-        xil_printf("Recording completed!\r\n");
+            xil_printf("Waiting for SW0...\r\n");
 
-        // ====================================
-        // 6. VERIFICATION DU CODE
-        // ====================================
+            // Attendre SW0 = 1
 
-        result = Analyze_Predictions();
+            while (!(XGpio_DiscreteRead(
+                &GpioIn, CH_SW) & 1U))
+            {
+                Audio_Transfer();
+            }
 
-        // ====================================
-        // 7. REPONSE VOCALE
-        // ====================================
+            XGpio_DiscreteWrite(&GpioOut, CH_LED, 0);
 
-        switch (result)
-        {
-            case CODE_GRANTED:
+            // ====================================
+            // 4. INVITER LE PASSAGER A PARLER
+            // ====================================
 
-                Play_Prompt(
-                    audio_granted,
-                    AUDIO_GRANTED_LEN
-                );
+            Play_Prompt(
+                audio_listening,
+                AUDIO_LISTENING_LEN
+            );
 
-                break;
+            // ====================================
+            // 5. ACQUISITION ET INFERENCE
+            // ====================================
 
-            case CODE_DENIED:
-
-                Play_Prompt(
-                    audio_denied,
-                    AUDIO_DENIED_LEN
-                );
-
-                break;
-
-            case CODE_INCOMPLETE:
-
-                Play_Prompt(
-                    audio_incomplete,
-                    AUDIO_INCOMPLETE_LEN
-                );
-
-                break;
-        }
-
-        // ====================================
-        // 8. FIN DU SCENARIO SI CODE CORRECT
-        // ====================================
-
-        if (result == CODE_GRANTED)
-        {
-            xil_printf("Capsule unlocked.\r\n");
+            Start_Recording();
 
             memset(TxBuffer, 0, BUFFER_SIZE);
 
-        }
-        else{
-                    Play_Prompt(audio_retry,AUDIO_RETRY_LEN);
+            while (recording)
+            {
+                Audio_Transfer();
+
+                Process_RxBuffer();
+            }
+
+            xil_printf("Recording completed!\r\n");
+
+            // ====================================
+            // 6. VERIFICATION DU CODE
+            // ====================================
+
+            Export_Predictions();
+            result = Analyze_Predictions();
+
+            // ====================================
+            // 7. REPONSE VOCALE
+            // ====================================
+
+            switch (result)
+            {
+                case CODE_GRANTED:
+
+                    Play_Prompt(
+                        audio_granted,
+                        AUDIO_GRANTED_LEN
+                    );
+
+                    break;
+
+                case CODE_DENIED:
+
+                    Play_Prompt(
+                        audio_denied,
+                        AUDIO_DENIED_LEN
+                    );
+
+                    break;
+
+                case CODE_INCOMPLETE:
+
+                    Play_Prompt(
+                        audio_incomplete,
+                        AUDIO_INCOMPLETE_LEN
+                    );
+
+                    break;
+            }
+
+            // ====================================
+            // 8. FIN DU SCENARIO SI CODE CORRECT
+            // ====================================
+
+            if (result == CODE_GRANTED)
+            {
+                xil_printf("Capsule unlocked.\r\n");
+
+                memset(TxBuffer, 0, BUFFER_SIZE);
+
+            }
+            else{
+                        Play_Prompt(audio_retry,AUDIO_RETRY_LEN);
+            }
+
+
         }
 
+    }
 
     }
 

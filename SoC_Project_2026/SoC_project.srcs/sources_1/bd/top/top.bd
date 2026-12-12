@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xAFF6756597AEAABD",
+      "boundary_crc": "0x18E039662FF5B594",
       "device": "xc7z010clg400-1",
       "gen_directory": "../../../../SoC_project.gen/sources_1/bd/top",
       "name": "top",
@@ -23,7 +23,8 @@
       "system_ila_1": "",
       "ilconstant_0": "",
       "axi_dma_1": "",
-      "axi_cnn_test_0": ""
+      "axi_cnn_test_0": "",
+      "PmodOLED_0": ""
     },
     "interface_ports": {
       "DDR": {
@@ -260,6 +261,109 @@
           },
           "SCL_T": {
             "physical_name": "IIC_0_scl_t",
+            "direction": "O"
+          }
+        }
+      },
+      "Pmod_out_0": {
+        "mode": "Master",
+        "vlnv_bus_definition": "digilentinc.com:interface:pmod:1.0",
+        "vlnv": "digilentinc.com:interface:pmod_rtl:1.0",
+        "port_maps": {
+          "PIN1_O": {
+            "physical_name": "Pmod_out_0_pin1_o",
+            "direction": "O"
+          },
+          "PIN7_I": {
+            "physical_name": "Pmod_out_0_pin7_i",
+            "direction": "I"
+          },
+          "PIN2_O": {
+            "physical_name": "Pmod_out_0_pin2_o",
+            "direction": "O"
+          },
+          "PIN8_I": {
+            "physical_name": "Pmod_out_0_pin8_i",
+            "direction": "I"
+          },
+          "PIN3_O": {
+            "physical_name": "Pmod_out_0_pin3_o",
+            "direction": "O"
+          },
+          "PIN9_I": {
+            "physical_name": "Pmod_out_0_pin9_i",
+            "direction": "I"
+          },
+          "PIN10_O": {
+            "physical_name": "Pmod_out_0_pin10_o",
+            "direction": "O"
+          },
+          "PIN4_O": {
+            "physical_name": "Pmod_out_0_pin4_o",
+            "direction": "O"
+          },
+          "PIN3_I": {
+            "physical_name": "Pmod_out_0_pin3_i",
+            "direction": "I"
+          },
+          "PIN4_I": {
+            "physical_name": "Pmod_out_0_pin4_i",
+            "direction": "I"
+          },
+          "PIN1_I": {
+            "physical_name": "Pmod_out_0_pin1_i",
+            "direction": "I"
+          },
+          "PIN2_I": {
+            "physical_name": "Pmod_out_0_pin2_i",
+            "direction": "I"
+          },
+          "PIN10_T": {
+            "physical_name": "Pmod_out_0_pin10_t",
+            "direction": "O"
+          },
+          "PIN8_T": {
+            "physical_name": "Pmod_out_0_pin8_t",
+            "direction": "O"
+          },
+          "PIN9_T": {
+            "physical_name": "Pmod_out_0_pin9_t",
+            "direction": "O"
+          },
+          "PIN4_T": {
+            "physical_name": "Pmod_out_0_pin4_t",
+            "direction": "O"
+          },
+          "PIN9_O": {
+            "physical_name": "Pmod_out_0_pin9_o",
+            "direction": "O"
+          },
+          "PIN10_I": {
+            "physical_name": "Pmod_out_0_pin10_i",
+            "direction": "I"
+          },
+          "PIN7_T": {
+            "physical_name": "Pmod_out_0_pin7_t",
+            "direction": "O"
+          },
+          "PIN1_T": {
+            "physical_name": "Pmod_out_0_pin1_t",
+            "direction": "O"
+          },
+          "PIN2_T": {
+            "physical_name": "Pmod_out_0_pin2_t",
+            "direction": "O"
+          },
+          "PIN7_O": {
+            "physical_name": "Pmod_out_0_pin7_o",
+            "direction": "O"
+          },
+          "PIN3_T": {
+            "physical_name": "Pmod_out_0_pin3_t",
+            "direction": "O"
+          },
+          "PIN8_O": {
+            "physical_name": "Pmod_out_0_pin8_o",
             "direction": "O"
           }
         }
@@ -746,7 +850,7 @@
         "has_run_ip_tcl": "true",
         "parameters": {
           "NUM_MI": {
-            "value": "5"
+            "value": "7"
           },
           "NUM_SI": {
             "value": "1"
@@ -770,11 +874,13 @@
               "M01_AXI",
               "M02_AXI",
               "M03_AXI",
-              "M04_AXI"
+              "M04_AXI",
+              "M05_AXI",
+              "M06_AXI"
             ],
             "bd_attributes": {
               "BRIDGES": {
-                "value": "M00_AXI:M01_AXI:M02_AXI:M03_AXI:M04_AXI",
+                "value": "M00_AXI:M01_AXI:M02_AXI:M03_AXI:M04_AXI:M05_AXI:M06_AXI",
                 "value_src": "auto"
               },
               "TYPE": {
@@ -908,6 +1014,68 @@
             }
           },
           "M04_AXI": {
+            "mode": "Master",
+            "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "parameters": {
+              "NUM_READ_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_READ_THREADS": {
+                "value": "1"
+              },
+              "NUM_WRITE_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_WRITE_THREADS": {
+                "value": "1"
+              },
+              "RUSER_BITS_PER_BYTE": {
+                "value": "0"
+              },
+              "WUSER_BITS_PER_BYTE": {
+                "value": "0"
+              }
+            },
+            "bd_attributes": {
+              "TYPE": {
+                "value": "interior",
+                "value_src": "default"
+              }
+            }
+          },
+          "M05_AXI": {
+            "mode": "Master",
+            "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "parameters": {
+              "NUM_READ_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_READ_THREADS": {
+                "value": "1"
+              },
+              "NUM_WRITE_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_WRITE_THREADS": {
+                "value": "1"
+              },
+              "RUSER_BITS_PER_BYTE": {
+                "value": "0"
+              },
+              "WUSER_BITS_PER_BYTE": {
+                "value": "0"
+              }
+            },
+            "bd_attributes": {
+              "TYPE": {
+                "value": "interior",
+                "value_src": "default"
+              }
+            }
+          },
+          "M06_AXI": {
             "mode": "Master",
             "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
             "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
@@ -1240,6 +1408,26 @@
         "xci_path": "ip\\top_axi_cnn_test_0_0\\top_axi_cnn_test_0_0.xci",
         "inst_hier_path": "axi_cnn_test_0",
         "has_run_ip_tcl": "true"
+      },
+      "PmodOLED_0": {
+        "vlnv": "digilentinc.com:IP:PmodOLED:1.0",
+        "ip_revision": "20",
+        "xci_name": "top_PmodOLED_0_0",
+        "xci_path": "ip\\top_PmodOLED_0_0\\top_PmodOLED_0_0.xci",
+        "inst_hier_path": "PmodOLED_0",
+        "has_run_ip_tcl": "true",
+        "interface_ports": {
+          "AXI_LITE_SPI": {
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Slave",
+            "memory_map_ref": "AXI_LITE_SPI"
+          },
+          "AXI_LITE_GPIO": {
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Slave",
+            "memory_map_ref": "AXI_LITE_GPIO"
+          }
+        }
       }
     },
     "interface_nets": {
@@ -1248,6 +1436,12 @@
           "axi_dma_0/S_AXIS_S2MM",
           "AXI_I2S_0/M00_AXIS",
           "system_ila_0/SLOT_0_AXIS"
+        ]
+      },
+      "PmodOLED_0_Pmod_out": {
+        "interface_ports": [
+          "Pmod_out_0",
+          "PmodOLED_0/Pmod_out"
         ]
       },
       "axi_cnn_test_0_M_AXIS": {
@@ -1346,6 +1540,18 @@
           "axi_dma_1/S_AXI_LITE"
         ]
       },
+      "axi_smc_M05_AXI": {
+        "interface_ports": [
+          "axi_smc/M05_AXI",
+          "PmodOLED_0/AXI_LITE_GPIO"
+        ]
+      },
+      "axi_smc_M06_AXI": {
+        "interface_ports": [
+          "axi_smc/M06_AXI",
+          "PmodOLED_0/AXI_LITE_SPI"
+        ]
+      },
       "processing_system7_0_DDR": {
         "interface_ports": [
           "DDR",
@@ -1427,7 +1633,8 @@
           "axi_dma_1/m_axi_mm2s_aclk",
           "axi_dma_1/m_axi_s2mm_aclk",
           "axi_dma_1/s_axi_lite_aclk",
-          "axi_cnn_test_0/aclk"
+          "axi_cnn_test_0/aclk",
+          "PmodOLED_0/s_axi_aclk"
         ]
       },
       "processing_system7_0_FCLK_CLK1": {
@@ -1456,7 +1663,8 @@
           "AXI_I2S_0/m00_axis_aresetn",
           "AXI_I2S_0/s00_axi_aresetn",
           "axi_dma_1/axi_resetn",
-          "axi_cnn_test_0/aresetn"
+          "axi_cnn_test_0/aresetn",
+          "PmodOLED_0/s_axi_aresetn"
         ]
       }
     },
@@ -1471,6 +1679,20 @@
                 "range": "64K",
                 "offset_base_param": "C_S00_AXI_BASEADDR",
                 "offset_high_param": "C_S00_AXI_HIGHADDR"
+              },
+              "SEG_PmodOLED_0_Reg0": {
+                "address_block": "/PmodOLED_0/AXI_LITE_GPIO/Reg0",
+                "offset": "0x40000000",
+                "range": "4K",
+                "offset_base_param": "AXI_LITE_GPIO_BASEADDR",
+                "offset_high_param": "AXI_LITE_GPIO_HIGHADDR"
+              },
+              "SEG_PmodOLED_0_Reg0_1": {
+                "address_block": "/PmodOLED_0/AXI_LITE_SPI/Reg0",
+                "offset": "0x40010000",
+                "range": "64K",
+                "offset_base_param": "AXI_LITE_SPI_BASEADDR",
+                "offset_high_param": "AXI_LITE_SPI_HIGHADDR"
               },
               "SEG_axi_dma_0_Reg": {
                 "address_block": "/axi_dma_0/S_AXI_LITE/Reg",
