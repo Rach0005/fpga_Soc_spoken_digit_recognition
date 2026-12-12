@@ -350,4 +350,8 @@ The demonstration uses a fixed code in software and does not verify speaker iden
 Developed as an engineering hardware/software co-design project using AMD Vivado and Vitis, SystemVerilog, VHDL and embedded C. The CNN parameters are stored as exported fixed-point memory initialization files.
 
 Project repository: [Rach0005/fpga_Soc_spoken_digit_recognition](https://github.com/Rach0005/fpga_Soc_spoken_digit_recognition).
+## Author
+
+**Salah Eddine Rachidi** and  **Ahmed Benlarbi**
+Engineering students at ENSEEIHT, focused on digital design, FPGA development, processor architecture, and RTL verification.
 
