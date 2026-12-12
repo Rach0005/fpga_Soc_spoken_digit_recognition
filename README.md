@@ -351,4 +351,3 @@ Developed as an engineering hardware/software co-design project using AMD Vivado
 
 Project repository: [Rach0005/fpga_Soc_spoken_digit_recognition](https://github.com/Rach0005/fpga_Soc_spoken_digit_recognition).
 
-Contribution and licensing details should be finalized with the project team. No blanket open-source license is asserted here; third-party components remain subject to their respective terms.
