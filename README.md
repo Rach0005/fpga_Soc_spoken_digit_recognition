@@ -353,5 +353,5 @@ Project repository: [Rach0005/fpga_Soc_spoken_digit_recognition](https://github.
 ## Author
 
 **Salah Eddine Rachidi** and  **Ahmed Benlarbi**
-Engineering students at ENSEEIHT, focused on digital design, FPGA development, processor architecture, and RTL verification.
+Engineering students at ENSEEIHT, focused on digital design, FPGA & Soc development, processor architecture, and RTL verification.
 
